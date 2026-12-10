@@ -82,9 +82,9 @@
   const WAVE_INTERVAL = 15.0;
 
   const DIFFICULTY_CFG = {
-    easy:   { aiIncomeMult: 0.85, aiThinkInterval: 2.8, aiAggro: 0.65 },
-    normal: { aiIncomeMult: 1.05, aiThinkInterval: 2.0, aiAggro: 0.85 },
-    hard:   { aiIncomeMult: 1.30, aiThinkInterval: 1.4, aiAggro: 1.0  }
+    easy:   { aiIncomeMult: 0.8,  think: 3.0, smart: 0.2, maxGas: 1, buys: 1, boomAt: 700 },
+    normal: { aiIncomeMult: 1.1,  think: 1.5, smart: 0.7, maxGas: 3, buys: 2, boomAt: 500 },
+    hard:   { aiIncomeMult: 1.5,  think: 0.5, smart: 1.0, maxGas: 4, buys: 6, boomAt: 420 }
   };
 
   function generateRoomCode() {
@@ -598,10 +598,6 @@
       if (faction.team === "player") showToast(`Requires Tech Tier ${def.tier}`);
       return false;
     }
-    if (faction.waveStack.length >= 24) {
-      if (faction.team === "player") showToast("Wave Stack Full (24/24)");
-      return false;
-    }
     if (faction.crystals < def.cost) return false;
 
     faction.crystals -= def.cost;
@@ -759,46 +755,59 @@
 
   function updateSoloAI(dt) {
     if (state.mode !== "solo") return;
-    const ai = state.enemy;
+    const ai = state.enemy, foe = state.player;
     const cfg = DIFFICULTY_CFG[state.difficulty];
     ai.aiTimer -= dt;
     if (ai.aiTimer > 0) return;
-    ai.aiTimer = cfg.aiThinkInterval;
+    ai.aiTimer = cfg.think;
 
-    const playerUnits = state.units.filter((u) => u.team === "player");
+    const def = (f, key) => getUnitDef(f.raceKey, key);
+    const field = state.units.filter((u) => u.team === "player" && u.hp > 0);
+    // What the player has on the field plus what they have queued
+    const threat = field.map((u) => def(foe, u.type)).concat(foe.waveStack.map((k) => def(foe, k))).filter(Boolean);
+    const own = ai.waveStack.map((k) => def(ai, k)).filter(Boolean);
+    const value = (list) => list.reduce((s, d) => s + d.cost, 0);
 
-    const deepInvasion = playerUnits.filter((u) => u.x > CENTER_X + 260).length;
-    if (ai.boomCharges > 0 && deepInvasion >= 4) {
+    const invaders = field.filter((u) => u.x > CENTER_X);
+    const invValue = value(invaders.map((u) => def(foe, u.type)).filter(Boolean));
+    const atCore = invaders.some((u) => u.x > ai.baseX - 450);
+    if (ai.boomCharges > 0 && ((invValue >= cfg.boomAt && atCore) || invValue >= cfg.boomAt * 2)) {
       triggerBoom(ai);
-      return;
     }
 
-    if (ai.gasCount < 3 && ai.crystals >= ai.gasCost + 110 && Math.random() < 0.35) {
-      buildGasRefinery(ai);
-      return;
+    const pressured = atCore || value(own) < value(foe.waveStack.map((k) => def(foe, k))) * (0.6 + cfg.smart * 0.5);
+
+    if (!pressured) {
+      if (ai.gasCount < cfg.maxGas && ai.crystals >= ai.gasCost) {
+        buildGasRefinery(ai);
+        return;
+      }
+      const wantTech = ai.tech < ai.maxTech && state.waveNumber >= ai.tech * (cfg.smart === 1 ? 3 : 5);
+      if (wantTech) {
+        if (ai.crystals >= ai.techCost) upgradeTech(ai);
+        return; // save up for it
+      }
     }
 
-    if (ai.tech < ai.maxTech && ai.crystals >= ai.techCost + 90 && Math.random() < 0.3) {
-      upgradeTech(ai);
-      return;
-    }
+    const total = threat.reduce((s, d) => s + d.hp, 0) || 1;
+    const share = (armor) => threat.reduce((s, d) => s + (d.armorClass === armor ? d.hp : 0), 0) / total;
+    const score = (u) => {
+      if (u.supportHeal) {
+        return own.length >= 6 && own.filter((d) => d.supportHeal).length < own.length / 6 ? 99 : 0;
+      }
+      const counter = 1 + share(u.bonusVs) * (u.bonusMult - 1) * 2.5;
+      const splash = 1 + (u.splash / 100) * Math.min(1, threat.length / 8);
+      return (Math.sqrt((u.damage / u.rate) * u.hp) * counter * splash * (1 + u.range / 500)) / u.cost;
+    };
 
-    const playerAir = playerUnits.filter((u) => u.armorClass === "air").length;
-    const playerHeavy = playerUnits.filter((u) => u.armorClass === "heavy").length;
-    const unlocked = ai.race.units.filter((u) => u.tier <= ai.tech && !u.supportHeal);
-
-    let candidates = unlocked;
-    if (playerAir >= 2) {
-      const antiAir = unlocked.filter((u) => u.bonusVs === "air");
-      if (antiAir.length) candidates = antiAir;
-    } else if (playerHeavy >= 2) {
-      const antiHeavy = unlocked.filter((u) => u.bonusVs === "heavy");
-      if (antiHeavy.length) candidates = antiHeavy;
-    }
-
-    const pick = candidates[Math.floor(Math.random() * candidates.length)];
-    if (pick && ai.waveStack.length < 14 && ai.crystals >= pick.cost + 40) {
-      addUnitToWaveStack(ai, pick.key);
+    for (let i = 0; i < cfg.buys; i++) {
+      const unlocked = ai.race.units.filter((u) => u.tier <= ai.tech);
+      // Smarter AI picks the best counter; weaker AI mostly picks at random
+      const ranked = unlocked.map((u) => ({ u, s: score(u) * (0.85 + Math.random() * 0.3) }))
+        .sort((x, y) => y.s - x.s);
+      const pick = Math.random() < cfg.smart ? ranked[0].u : unlocked[Math.floor(Math.random() * unlocked.length)];
+      if (ai.crystals < pick.cost || !addUnitToWaveStack(ai, pick.key)) break;
+      own.push(pick);
     }
   }
 
@@ -1462,7 +1471,7 @@
       const def = getUnitDef(p.raceKey, btn.dataset.unitKey);
       if (!def) return;
       const locked = p.tech < def.tier;
-      const canAfford = !locked && p.crystals >= def.cost && p.waveStack.length < 24;
+      const canAfford = !locked && p.crystals >= def.cost;
       btn.disabled = !canAfford;
       btn.classList.toggle("locked", locked);
       btn.classList.toggle("affordable", canAfford);

@@ -1008,3 +1008,60 @@ touch-action: none;
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== Main menu: arena-style lobby ===== */
+#overlay { padding: 0; background:
+  linear-gradient(100deg, rgba(4,14,40,.95) 30%, rgba(4,14,40,.35)),
+  repeating-linear-gradient(115deg, transparent 0 90px, rgba(56,189,248,.08) 90px 92px),
+  radial-gradient(circle at 85% 90%, rgba(255,122,24,.55), transparent 50%),
+  radial-gradient(circle at 60% 10%, rgba(0,132,255,.6), transparent 55%), #050d24; }
+#overlay .modal { width: 100%; max-width: none; height: 100%; max-height: none; overflow-y: auto;
+  border: 0; border-radius: 0; background: none; box-shadow: none; text-align: left;
+  display: grid; grid-template-columns: minmax(280px, 380px) 1fr; grid-template-rows: auto auto auto auto 1fr auto;
+  gap: 14px 5vw; align-content: start; font-family: "Exo 2", system-ui, sans-serif;
+  padding: max(20px, env(safe-area-inset-top)) max(5vw, env(safe-area-inset-right)) 24px max(5vw, env(safe-area-inset-left)); }
+#overlay .boot-bar { grid-area: 1 / 1 / 2 / -1; }
+#overlay h1 { grid-area: 2 / 1; margin: 0; font: italic 900 clamp(38px, 5vw, 64px)/1 "Exo 2", sans-serif;
+  color: #fff; text-shadow: 3px 3px 0 #0077e6; }
+#overlay .mode-tabs { grid-area: 3 / 1; display: flex; flex-direction: column; gap: 6px; margin: 0; background: none; border: 0; padding: 0; }
+#overlay .mode-tab, #overlay .diff-btn, #overlay .primary-btn { font-family: inherit; font-style: italic; font-weight: 800;
+  border: 0; border-radius: 3px; transform: skewX(-8deg); color: #fff; background: rgba(20,60,130,.65); cursor: pointer; }
+#overlay .mode-tab { text-align: left; font-size: 21px; padding: 13px 18px; }
+#overlay .mode-tab.active, #overlay .mode-tab:hover { background: #fff; color: #07245a; box-shadow: -7px 0 0 #ff7a18; }
+#overlay .difficulty-row { grid-area: 4 / 1; margin: 0; gap: 6px; }
+#overlay .diff-btn { flex: 1; padding: 10px; }
+#overlay .diff-btn.active { background: #0088ff; box-shadow: 0 3px 0 #fff; }
+#overlay .primary-btn { grid-area: 5 / 1; align-self: start; margin: 0; font-size: 26px; padding: 17px;
+  background: linear-gradient(180deg, #ff9d2e, #f0600a); box-shadow: 0 5px 0 #9c3800; }
+#overlay .primary-btn:disabled { filter: grayscale(.8); font-size: 17px; }
+#overlay .section-label { display: none; }
+#overlay .faction-selector { grid-area: 2 / 2 / 5 / 3; display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 12px; margin: 0; align-self: end; height: min(42vh, 330px); }
+#overlay .faction-btn { display: flex; flex-direction: column; justify-content: flex-end; padding: 16px;
+  border: 2px solid rgba(255,255,255,.18); border-radius: 4px; transition: transform .15s;
+  background: linear-gradient(transparent, rgba(0,100,220,.45)); }
+#overlay .faction-btn::before { content: "🛡️"; font-size: clamp(40px, 7vw, 100px); margin: auto; }
+#overlay .faction-btn[data-race="bugs"]::before { content: "🪲"; }
+#overlay .faction-btn[data-race="aliens"]::before { content: "👽"; }
+#overlay .faction-btn.active { border-color: #fff; transform: translateY(-10px);
+  background: linear-gradient(transparent, #0077e6); box-shadow: 0 8px 0 #ff7a18; }
+#overlay .lobby-panel { grid-area: 5 / 2; margin: 0; align-self: start; }
+#overlay #modalDesc { grid-area: 6 / 1; margin: 0; }
+#overlay .howto { grid-area: 6 / 2; }
+#overlay button:focus-visible { outline: 3px solid #ffd24a; outline-offset: 2px; }
+@media (max-width: 760px), (orientation: portrait) {
+  #overlay .modal { display: flex; flex-direction: column; padding-left: 20px; padding-right: 20px; }
+  #overlay .modal > * { flex-shrink: 0; }
+  #overlay .faction-selector { height: 150px; align-self: stretch; margin-top: 8px; }
+  #overlay .faction-btn { padding: 8px; }
+  #overlay .primary-btn { position: sticky; bottom: 8px; z-index: 2; align-self: stretch; }
+  #overlay .mode-tab { font-size: 17px; padding: 11px 16px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  #overlay .modal { gap: 8px 24px; padding-top: 8px; }
+  #overlay h1 { font-size: 30px; }
+  #overlay .boot-bar { display: none; }
+  #overlay .mode-tab { font-size: 15px; padding: 8px 14px; }
+  #overlay .faction-selector { height: 190px; }
+  #overlay .primary-btn { font-size: 19px; padding: 11px; }
+}
