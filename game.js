@@ -1,11 +1,9 @@
 /**
- * WAVESTRIKE // Persistent Wave Stack, Core-Connected Gas Refineries, Auto-Push
- * - Strict 1v1 Multiplayer Lobby (2 human slots max, no AI bots added)
- * - No mineral patch: Gas Refineries attach directly to each faction's Core
- * - Persistent wave stack: Buying a unit adds to your recurring per-round send stack
- * - Bottom-left tracker shows total units sent each round & composition
- * - Always pushes forward when wave timer expires
- * - Strictly 1-use BOOM per match (clears enemies on your half + centerline shock damage)
+ * WAVESTRIKE // Mobile-First Tactical HUD, Pinch-to-Zoom, Auto-Frontline Camera
+ * - Collapsible command deck + single-row mobile thumb strip so battlefield stays visible
+ * - Two-finger pinch-to-zoom & smooth drag panning
+ * - Auto-Frontline Camera mode tracks active combat automatically (toggles to Free Cam on drag)
+ * - Persistent wave stack, Core-connected Gas Refineries, 1x BOOM per match
  */
 
 (() => {
@@ -19,55 +17,55 @@
   const RACES = {
     humans: {
       id: "humans",
-      name: "HUMANS",
-      boomColor: "#38bdf8",
-      units: [
-        { key: "h_ranger",    name: "RANGER",      icon: "🔫", tier: 1, cost: 40,  supply: 1, hp: 95,  speed: 98,  range: 145, damage: 15, rate: 0.72, armorClass: "light", bonusVs: "air",   bonusMult: 1.5,  radius: 13, splash: 0,  projectile: "bullet",  color: "#38bdf8", visual: { body: "infantry", weapon: "rifle",  scale: 0.96 } },
-        { key: "h_breacher",  name: "BREACHER",    icon: "🔥", tier: 1, cost: 55,  supply: 1, hp: 145, speed: 92,  range: 75,  damage: 24, rate: 0.90, armorClass: "light", bonusVs: "light", bonusMult: 1.4,  radius: 14, splash: 38, projectile: "flame",   color: "#fb923c", visual: { body: "infantry", weapon: "rifle",  scale: 1.05 } },
-        { key: "h_medic",     name: "FIELD MED",   icon: "➕", tier: 1, cost: 60,  supply: 1, hp: 105, speed: 94,  range: 130, damage: 14, rate: 0.85, armorClass: "light", bonusVs: "none",  bonusMult: 1.0,  radius: 13, splash: 0,  projectile: "heal",    color: "#4ade80", supportHeal: true, visual: { body: "infantry", weapon: "medic", scale: 0.95 } },
-        { key: "h_sniper",    name: "MARKSMAN",    icon: "🎯", tier: 2, cost: 80,  supply: 1, hp: 85,  speed: 88,  range: 255, damage: 52, rate: 1.75, armorClass: "light", bonusVs: "light", bonusMult: 1.6,  radius: 13, splash: 0,  projectile: "rail",    color: "#a5b4fc", visual: { body: "infantry", weapon: "sniper", scale: 0.96 } },
-        { key: "h_hellhound", name: "HELLHOUND",   icon: "🏎️", tier: 1, cost: 75,  supply: 2, hp: 175, speed: 138, range: 115, damage: 22, rate: 0.85, armorClass: "heavy", bonusVs: "light", bonusMult: 1.5,  radius: 16, splash: 30, projectile: "flame",   color: "#f97316", visual: { body: "heavy", scale: 0.82 } },
-        { key: "h_goliath",   name: "GOLIATH",     icon: "🛡️", tier: 2, cost: 95,  supply: 2, hp: 270, speed: 66,  range: 185, damage: 38, rate: 1.35, armorClass: "heavy", bonusVs: "light", bonusMult: 1.45, radius: 19, splash: 48, projectile: "shell",   color: "#818cf8", visual: { body: "heavy", scale: 1.0 } },
-        { key: "h_artillery", name: "SIEGE TANK",  icon: "💥", tier: 2, cost: 120, supply: 2, hp: 220, speed: 50,  range: 295, damage: 64, rate: 2.15, armorClass: "heavy", bonusVs: "heavy", bonusMult: 1.4,  radius: 20, splash: 68, projectile: "shell",   color: "#facc15", visual: { body: "heavy", scale: 1.08 } },
-        { key: "h_valkyrie",  name: "VALKYRIE",    icon: "✈️", tier: 2, cost: 105, supply: 2, hp: 165, speed: 128, range: 160, damage: 30, rate: 0.92, armorClass: "air",   bonusVs: "heavy", bonusMult: 1.6,  radius: 16, splash: 0,  projectile: "laser",   color: "#c084fc", visual: { body: "air", scale: 0.96 } },
-        { key: "h_gunship",   name: "BANSHEE",     icon: "🚁", tier: 3, cost: 135, supply: 3, hp: 230, speed: 108, range: 185, damage: 46, rate: 1.15, armorClass: "air",   bonusVs: "heavy", bonusMult: 1.5,  radius: 18, splash: 45, projectile: "missile", color: "#38bdf8", visual: { body: "air", scale: 1.08 } },
-        { key: "h_cruiser",   name: "DREADNOUGHT", icon: "🚀", tier: 3, cost: 190, supply: 4, hp: 520, speed: 58,  range: 215, damage: 72, rate: 1.30, armorClass: "air",   bonusVs: "none",  bonusMult: 1.0,  radius: 24, splash: 55, projectile: "laser",   color: "#7dd3fc", visual: { body: "air", scale: 1.32 } }
-      ]
+ name: "HUMANS",
+ boomColor: "#38bdf8",
+ units: [
+   { key: "h_ranger",    name: "RANGER",      icon: "🔫", tier: 1, cost: 40,  supply: 1, hp: 95,  speed: 98,  range: 145, damage: 15, rate: 0.72, armorClass: "light", bonusVs: "air",   bonusMult: 1.5,  radius: 13, splash: 0,  projectile: "bullet",  color: "#38bdf8", visual: { body: "infantry", weapon: "rifle",  scale: 0.96 } },
+ { key: "h_breacher",  name: "BREACHER",    icon: "🔥", tier: 1, cost: 55,  supply: 1, hp: 145, speed: 92,  range: 75,  damage: 24, rate: 0.90, armorClass: "light", bonusVs: "light", bonusMult: 1.4,  radius: 14, splash: 38, projectile: "flame",   color: "#fb923c", visual: { body: "infantry", weapon: "rifle",  scale: 1.05 } },
+ { key: "h_medic",     name: "FIELD MED",   icon: "➕", tier: 1, cost: 60,  supply: 1, hp: 105, speed: 94,  range: 130, damage: 14, rate: 0.85, armorClass: "light", bonusVs: "none",  bonusMult: 1.0,  radius: 13, splash: 0,  projectile: "heal",    color: "#4ade80", supportHeal: true, visual: { body: "infantry", weapon: "medic", scale: 0.95 } },
+ { key: "h_sniper",    name: "MARKSMAN",    icon: "🎯", tier: 2, cost: 80,  supply: 1, hp: 85,  speed: 88,  range: 255, damage: 52, rate: 1.75, armorClass: "light", bonusVs: "light", bonusMult: 1.6,  radius: 13, splash: 0,  projectile: "rail",    color: "#a5b4fc", visual: { body: "infantry", weapon: "sniper", scale: 0.96 } },
+ { key: "h_hellhound", name: "HELLHOUND",   icon: "🏎️", tier: 1, cost: 75,  supply: 2, hp: 175, speed: 138, range: 115, damage: 22, rate: 0.85, armorClass: "heavy", bonusVs: "light", bonusMult: 1.5,  radius: 16, splash: 30, projectile: "flame",   color: "#f97316", visual: { body: "heavy", scale: 0.82 } },
+ { key: "h_goliath",   name: "GOLIATH",     icon: "🛡️", tier: 2, cost: 95,  supply: 2, hp: 270, speed: 66,  range: 185, damage: 38, rate: 1.35, armorClass: "heavy", bonusVs: "light", bonusMult: 1.45, radius: 19, splash: 48, projectile: "shell",   color: "#818cf8", visual: { body: "heavy", scale: 1.0 } },
+ { key: "h_artillery", name: "SIEGE TANK",  icon: "💥", tier: 2, cost: 120, supply: 2, hp: 220, speed: 50,  range: 295, damage: 64, rate: 2.15, armorClass: "heavy", bonusVs: "heavy", bonusMult: 1.4,  radius: 20, splash: 68, projectile: "shell",   color: "#facc15", visual: { body: "heavy", scale: 1.08 } },
+ { key: "h_valkyrie",  name: "VALKYRIE",    icon: "✈️", tier: 2, cost: 105, supply: 2, hp: 165, speed: 128, range: 160, damage: 30, rate: 0.92, armorClass: "air",   bonusVs: "heavy", bonusMult: 1.6,  radius: 16, splash: 0,  projectile: "laser",   color: "#c084fc", visual: { body: "air", scale: 0.96 } },
+ { key: "h_gunship",   name: "BANSHEE",     icon: "🚁", tier: 3, cost: 135, supply: 3, hp: 230, speed: 108, range: 185, damage: 46, rate: 1.15, armorClass: "air",   bonusVs: "heavy", bonusMult: 1.5,  radius: 18, splash: 45, projectile: "missile", color: "#38bdf8", visual: { body: "air", scale: 1.08 } },
+ { key: "h_cruiser",   name: "DREADNOUGHT", icon: "🚀", tier: 3, cost: 190, supply: 4, hp: 520, speed: 58,  range: 215, damage: 72, rate: 1.30, armorClass: "air",   bonusVs: "none",  bonusMult: 1.0,  radius: 24, splash: 55, projectile: "laser",   color: "#7dd3fc", visual: { body: "air", scale: 1.32 } }
+ ]
     },
-    bugs: {
-      id: "bugs",
-      name: "BUGS",
-      boomColor: "#a3e635",
-      units: [
-        { key: "b_skitter",   name: "SKITTERLING", icon: "🦂", tier: 1, cost: 30,  supply: 1, hp: 75,  speed: 142, range: 36,  damage: 15, rate: 0.58, armorClass: "light", bonusVs: "light", bonusMult: 1.35, radius: 12, splash: 0,  projectile: "acid", color: "#a3e635", visual: { body: "infantry", scale: 0.88 } },
-        { key: "b_spitter",   name: "VENOM SPIT",  icon: "🧪", tier: 1, cost: 45,  supply: 1, hp: 90,  speed: 100, range: 150, damage: 17, rate: 0.78, armorClass: "light", bonusVs: "air",   bonusMult: 1.55, radius: 13, splash: 0,  projectile: "acid", color: "#4ade80", visual: { body: "infantry", scale: 0.96 } },
-        { key: "b_symbiote",  name: "BROOD NURSE", icon: "🌿", tier: 1, cost: 55,  supply: 1, hp: 100, speed: 100, range: 135, damage: 15, rate: 0.80, armorClass: "light", bonusVs: "none",  bonusMult: 1.0,  radius: 13, splash: 0,  projectile: "heal", color: "#86efac", supportHeal: true, visual: { body: "infantry", scale: 0.94 } },
-        { key: "b_lurker",    name: "SPINEFIEND",  icon: "🌵", tier: 2, cost: 85,  supply: 2, hp: 165, speed: 85,  range: 205, damage: 38, rate: 1.35, armorClass: "light", bonusVs: "light", bonusMult: 1.65, radius: 15, splash: 56, projectile: "acid", color: "#bef264", visual: { body: "infantry", scale: 1.12 } },
-        { key: "b_charger",   name: "RAM BEETLE",  icon: "🪲", tier: 1, cost: 75,  supply: 2, hp: 225, speed: 122, range: 44,  damage: 32, rate: 0.88, armorClass: "heavy", bonusVs: "light", bonusMult: 1.5,  radius: 17, splash: 34, projectile: "acid", color: "#34d399", visual: { body: "heavy", scale: 0.88 } },
-        { key: "b_ravager",   name: "BILE MORTAR", icon: "🦠", tier: 2, cost: 100, supply: 2, hp: 260, speed: 70,  range: 225, damage: 46, rate: 1.45, armorClass: "heavy", bonusVs: "heavy", bonusMult: 1.5,  radius: 19, splash: 58, projectile: "acid", color: "#a3e635", visual: { body: "heavy", scale: 1.02 } },
-        { key: "b_behemoth",  name: "GORGON",      icon: "🦖", tier: 3, cost: 165, supply: 3, hp: 460, speed: 62,  range: 65,  damage: 68, rate: 1.25, armorClass: "heavy", bonusVs: "heavy", bonusMult: 1.6,  radius: 23, splash: 64, projectile: "acid", color: "#10b981", visual: { body: "heavy", scale: 1.24 } },
-        { key: "b_wasp",      name: "SHRIEKER",    icon: "🦟", tier: 2, cost: 90,  supply: 2, hp: 145, speed: 140, range: 145, damage: 27, rate: 0.78, armorClass: "air",   bonusVs: "heavy", bonusMult: 1.6,  radius: 15, splash: 0,  projectile: "acid", color: "#a3e635", visual: { body: "air", scale: 0.92 } },
-        { key: "b_broodlord", name: "HIVE WYRM",   icon: "🐉", tier: 2, cost: 125, supply: 3, hp: 245, speed: 100, range: 195, damage: 44, rate: 1.15, armorClass: "air",   bonusVs: "light", bonusMult: 1.55, radius: 18, splash: 48, projectile: "acid", color: "#4ade80", visual: { body: "air", scale: 1.10 } },
-        { key: "b_leviathan", name: "LEVIATHAN",   icon: "🦑", tier: 3, cost: 195, supply: 4, hp: 560, speed: 54,  range: 210, damage: 74, rate: 1.30, armorClass: "air",   bonusVs: "none",  bonusMult: 1.0,  radius: 25, splash: 60, projectile: "acid", color: "#bef264", visual: { body: "air", scale: 1.35 } }
-      ]
-    },
-    aliens: {
-      id: "aliens",
-      name: "ALIENS",
-      boomColor: "#22d3ee",
-      units: [
-        { key: "a_zealot",    name: "BLADEGUARD",   icon: "⚔️", tier: 1, cost: 45,  supply: 1, hp: 135, speed: 116, range: 42,  damage: 22, rate: 0.75, armorClass: "light", bonusVs: "light", bonusMult: 1.4,  radius: 14, splash: 0,  projectile: "psi",   color: "#22d3ee", visual: { body: "infantry", weapon: "blade",  scale: 1.0 } },
-        { key: "a_stalker",   name: "PHASE ARCHER", icon: "🏹", tier: 1, cost: 55,  supply: 1, hp: 105, speed: 102, range: 165, damage: 18, rate: 0.80, armorClass: "light", bonusVs: "air",   bonusMult: 1.55, radius: 13, splash: 0,  projectile: "laser", color: "#818cf8", visual: { body: "infantry", weapon: "rifle",  scale: 0.98 } },
-        { key: "a_oracle",    name: "MENDER",       icon: "✨", tier: 1, cost: 65,  supply: 1, hp: 110, speed: 98,  range: 140, damage: 17, rate: 0.85, armorClass: "light", bonusVs: "none",  bonusMult: 1.0,  radius: 13, splash: 0,  projectile: "heal",  color: "#67e8f9", supportHeal: true, visual: { body: "infantry", weapon: "medic", scale: 0.96 } },
-        { key: "a_templar",   name: "ARCHONITE",    icon: "🔮", tier: 2, cost: 90,  supply: 2, hp: 125, speed: 88,  range: 195, damage: 42, rate: 1.45, armorClass: "light", bonusVs: "light", bonusMult: 1.65, radius: 14, splash: 62, projectile: "psi",   color: "#e879f9", visual: { body: "infantry", weapon: "sniper", scale: 1.04 } },
-        { key: "a_strider",   name: "GRAV-LANCER",  icon: "🛸", tier: 1, cost: 80,  supply: 2, hp: 195, speed: 126, range: 145, damage: 26, rate: 0.95, armorClass: "heavy", bonusVs: "light", bonusMult: 1.45, radius: 17, splash: 0,  projectile: "laser", color: "#38bdf8", visual: { body: "heavy", scale: 0.86 } },
-        { key: "a_immortal",  name: "AEGIS MECH",   icon: "💠", tier: 2, cost: 105, supply: 2, hp: 310, speed: 68,  range: 175, damage: 44, rate: 1.30, armorClass: "heavy", bonusVs: "heavy", bonusMult: 1.65, radius: 19, splash: 0,  projectile: "rail",  color: "#fde047", visual: { body: "heavy", scale: 1.02 } },
-        { key: "a_colossus",  name: "SOLAR PRISM",  icon: "☀️", tier: 3, cost: 155, supply: 3, hp: 340, speed: 60,  range: 245, damage: 56, rate: 1.55, armorClass: "heavy", bonusVs: "light", bonusMult: 1.75, radius: 21, splash: 72, projectile: "laser", color: "#facc15", visual: { body: "heavy", scale: 1.18 } },
-        { key: "a_phoenix",   name: "STARWING",     icon: "🦅", tier: 2, cost: 100, supply: 2, hp: 160, speed: 142, range: 155, damage: 28, rate: 0.82, armorClass: "air",   bonusVs: "air",   bonusMult: 1.55, radius: 16, splash: 0,  projectile: "laser", color: "#22d3ee", visual: { body: "air", scale: 0.94 } },
-        { key: "a_voidray",   name: "VOID BEAM",    icon: "⚡", tier: 2, cost: 130, supply: 3, hp: 235, speed: 106, range: 195, damage: 48, rate: 1.10, armorClass: "air",   bonusVs: "heavy", bonusMult: 1.65, radius: 18, splash: 0,  projectile: "rail",  color: "#c084fc", visual: { body: "air", scale: 1.08 } },
-        { key: "a_carrier",   name: "SOVEREIGN",    icon: "👑", tier: 3, cost: 200, supply: 4, hp: 540, speed: 56,  range: 225, damage: 76, rate: 1.25, armorClass: "air",   bonusVs: "none",  bonusMult: 1.0,  radius: 24, splash: 58, projectile: "psi",   color: "#fde047", visual: { body: "air", scale: 1.34 } }
-      ]
-    }
+ bugs: {
+   id: "bugs",
+ name: "BUGS",
+ boomColor: "#a3e635",
+ units: [
+   { key: "b_skitter",   name: "SKITTERLING", icon: "🦂", tier: 1, cost: 30,  supply: 1, hp: 75,  speed: 142, range: 36,  damage: 15, rate: 0.58, armorClass: "light", bonusVs: "light", bonusMult: 1.35, radius: 12, splash: 0,  projectile: "acid", color: "#a3e635", visual: { body: "infantry", scale: 0.88 } },
+ { key: "b_spitter",   name: "VENOM SPIT",  icon: "🧪", tier: 1, cost: 45,  supply: 1, hp: 90,  speed: 100, range: 150, damage: 17, rate: 0.78, armorClass: "light", bonusVs: "air",   bonusMult: 1.55, radius: 13, splash: 0,  projectile: "acid", color: "#4ade80", visual: { body: "infantry", scale: 0.96 } },
+ { key: "b_symbiote",  name: "BROOD NURSE", icon: "🌿", tier: 1, cost: 55,  supply: 1, hp: 100, speed: 100, range: 135, damage: 15, rate: 0.80, armorClass: "light", bonusVs: "none",  bonusMult: 1.0,  radius: 13, splash: 0,  projectile: "heal", color: "#86efac", supportHeal: true, visual: { body: "infantry", scale: 0.94 } },
+ { key: "b_lurker",    name: "SPINEFIEND",  icon: "🌵", tier: 2, cost: 85,  supply: 2, hp: 165, speed: 85,  range: 205, damage: 38, rate: 1.35, armorClass: "light", bonusVs: "light", bonusMult: 1.65, radius: 15, splash: 56, projectile: "acid", color: "#bef264", visual: { body: "infantry", scale: 1.12 } },
+ { key: "b_charger",   name: "RAM BEETLE",  icon: "🪲", tier: 1, cost: 75,  supply: 2, hp: 225, speed: 122, range: 44,  damage: 32, rate: 0.88, armorClass: "heavy", bonusVs: "light", bonusMult: 1.5,  radius: 17, splash: 34, projectile: "acid", color: "#34d399", visual: { body: "heavy", scale: 0.88 } },
+ { key: "b_ravager",   name: "BILE MORTAR", icon: "🦠", tier: 2, cost: 100, supply: 2, hp: 260, speed: 70,  range: 225, damage: 46, rate: 1.45, armorClass: "heavy", bonusVs: "heavy", bonusMult: 1.5,  radius: 19, splash: 58, projectile: "acid", color: "#a3e635", visual: { body: "heavy", scale: 1.02 } },
+ { key: "b_behemoth",  name: "GORGON",      icon: "🦖", tier: 3, cost: 165, supply: 3, hp: 460, speed: 62,  range: 65,  damage: 68, rate: 1.25, armorClass: "heavy", bonusVs: "heavy", bonusMult: 1.6,  radius: 23, splash: 64, projectile: "acid", color: "#10b981", visual: { body: "heavy", scale: 1.24 } },
+ { key: "b_wasp",      name: "SHRIEKER",    icon: "🦟", tier: 2, cost: 90,  supply: 2, hp: 145, speed: 140, range: 145, damage: 27, rate: 0.78, armorClass: "air",   bonusVs: "heavy", bonusMult: 1.6,  radius: 15, splash: 0,  projectile: "acid", color: "#a3e635", visual: { body: "air", scale: 0.92 } },
+ { key: "b_broodlord", name: "HIVE WYRM",   icon: "🐉", tier: 2, cost: 125, supply: 3, hp: 245, speed: 100, range: 195, damage: 44, rate: 1.15, armorClass: "air",   bonusVs: "light", bonusMult: 1.55, radius: 18, splash: 48, projectile: "acid", color: "#4ade80", visual: { body: "air", scale: 1.10 } },
+ { key: "b_leviathan", name: "LEVIATHAN",   icon: "🦑", tier: 3, cost: 195, supply: 4, hp: 560, speed: 54,  range: 210, damage: 74, rate: 1.30, armorClass: "air",   bonusVs: "none",  bonusMult: 1.0,  radius: 25, splash: 60, projectile: "acid", color: "#bef264", visual: { body: "air", scale: 1.35 } }
+ ]
+ },
+ aliens: {
+   id: "aliens",
+ name: "ALIENS",
+ boomColor: "#22d3ee",
+ units: [
+   { key: "a_zealot",    name: "BLADEGUARD",   icon: "⚔️", tier: 1, cost: 45,  supply: 1, hp: 135, speed: 116, range: 42,  damage: 22, rate: 0.75, armorClass: "light", bonusVs: "light", bonusMult: 1.4,  radius: 14, splash: 0,  projectile: "psi",   color: "#22d3ee", visual: { body: "infantry", weapon: "blade",  scale: 1.0 } },
+ { key: "a_stalker",   name: "PHASE ARCHER", icon: "🏹", tier: 1, cost: 55,  supply: 1, hp: 105, speed: 102, range: 165, damage: 18, rate: 0.80, armorClass: "light", bonusVs: "air",   bonusMult: 1.55, radius: 13, splash: 0,  projectile: "laser", color: "#818cf8", visual: { body: "infantry", weapon: "rifle",  scale: 0.98 } },
+ { key: "a_oracle",    name: "MENDER",       icon: "✨", tier: 1, cost: 65,  supply: 1, hp: 110, speed: 98,  range: 140, damage: 17, rate: 0.85, armorClass: "light", bonusVs: "none",  bonusMult: 1.0,  radius: 13, splash: 0,  projectile: "heal",  color: "#67e8f9", supportHeal: true, visual: { body: "infantry", weapon: "medic", scale: 0.96 } },
+ { key: "a_templar",   name: "ARCHONITE",    icon: "🔮", tier: 2, cost: 90,  supply: 2, hp: 125, speed: 88,  range: 195, damage: 42, rate: 1.45, armorClass: "light", bonusVs: "light", bonusMult: 1.65, radius: 14, splash: 62, projectile: "psi",   color: "#e879f9", visual: { body: "infantry", weapon: "sniper", scale: 1.04 } },
+ { key: "a_strider",   name: "GRAV-LANCER",  icon: "🛸", tier: 1, cost: 80,  supply: 2, hp: 195, speed: 126, range: 145, damage: 26, rate: 0.95, armorClass: "heavy", bonusVs: "light", bonusMult: 1.45, radius: 17, splash: 0,  projectile: "laser", color: "#38bdf8", visual: { body: "heavy", scale: 0.86 } },
+ { key: "a_immortal",  name: "AEGIS MECH",   icon: "💠", tier: 2, cost: 105, supply: 2, hp: 310, speed: 68,  range: 175, damage: 44, rate: 1.30, armorClass: "heavy", bonusVs: "heavy", bonusMult: 1.65, radius: 19, splash: 0,  projectile: "rail",  color: "#fde047", visual: { body: "heavy", scale: 1.02 } },
+ { key: "a_colossus",  name: "SOLAR PRISM",  icon: "☀️", tier: 3, cost: 155, supply: 3, hp: 340, speed: 60,  range: 245, damage: 56, rate: 1.55, armorClass: "heavy", bonusVs: "light", bonusMult: 1.75, radius: 21, splash: 72, projectile: "laser", color: "#facc15", visual: { body: "heavy", scale: 1.18 } },
+ { key: "a_phoenix",   name: "STARWING",     icon: "🦅", tier: 2, cost: 100, supply: 2, hp: 160, speed: 142, range: 155, damage: 28, rate: 0.82, armorClass: "air",   bonusVs: "air",   bonusMult: 1.55, radius: 16, splash: 0,  projectile: "laser", color: "#22d3ee", visual: { body: "air", scale: 0.94 } },
+ { key: "a_voidray",   name: "VOID BEAM",    icon: "⚡", tier: 2, cost: 130, supply: 3, hp: 235, speed: 106, range: 195, damage: 48, rate: 1.10, armorClass: "air",   bonusVs: "heavy", bonusMult: 1.65, radius: 18, splash: 0,  projectile: "rail",  color: "#c084fc", visual: { body: "air", scale: 1.08 } },
+ { key: "a_carrier",   name: "SOVEREIGN",    icon: "👑", tier: 3, cost: 200, supply: 4, hp: 540, speed: 56,  range: 225, damage: 76, rate: 1.25, armorClass: "air",   bonusVs: "none",  bonusMult: 1.0,  radius: 24, splash: 58, projectile: "psi",   color: "#fde047", visual: { body: "air", scale: 1.34 } }
+ ]
+ }
   };
 
   for (const raceKey of Object.keys(RACES)) {
@@ -104,6 +102,8 @@
     difficulty: "normal",
     playerRace: "humans",
     enemyRace: "bugs",
+    dockCollapsed: false,
+    autoCam: true,
     lobby: {
       code: generateRoomCode(),
  playerReady: false,
@@ -119,18 +119,20 @@
     waveNumber: 1,
     waveTimer: WAVE_INTERVAL,
     shake: 0,
-    camera: { x: 0, y: 0, w: 0, h: 0 },
-    drag: { active: false, startX: 0, startY: 0, camStartX: 0, camStartY: 0, moved: false },
-    keys: {},
-    player: null,
-    enemy: null,
-    units: [],
-    projectiles: [],
-    particles: [],
-    craters: [],
-    boomWaves: [],
-    floatingTexts: [],
-    toastTimer: 0
+    camera: { x: 0, y: 0, w: 0, h: 0, zoom: 1.0 },
+    pointers: new Map(),
+ drag: { active: false, startX: 0, startY: 0, camStartX: 0, camStartY: 0, moved: false },
+ pinch: { active: false, startDist: 0, startZoom: 1.0 },
+ keys: {},
+ player: null,
+ enemy: null,
+ units: [],
+ projectiles: [],
+ particles: [],
+ craters: [],
+ boomWaves: [],
+ floatingTexts: [],
+ toastTimer: 0
   };
 
   const ui = {
@@ -139,6 +141,7 @@
  waveLabel: document.getElementById("waveLabel"),
  waveTimer: document.getElementById("waveTimer"),
  waveProgressFill: document.getElementById("waveProgressFill"),
+ waveStackPanel: document.getElementById("waveStackPanel"),
  waveStackTotal: document.getElementById("waveStackTotal"),
  waveStackBreakdown: document.getElementById("waveStackBreakdown"),
  playerRaceTag: document.getElementById("playerRaceTag"),
@@ -146,7 +149,12 @@
  playerCoreHp: document.getElementById("playerCoreHp"),
  enemyCoreHp: document.getElementById("enemyCoreHp"),
  toast: document.getElementById("statusToast"),
+ btnCamMode: document.getElementById("btnCamMode"),
  btnPause: document.getElementById("btnPause"),
+ bottomDock: document.getElementById("bottomDock"),
+ btnToggleDock: document.getElementById("btnToggleDock"),
+ dockToggleArrow: document.getElementById("dockToggleArrow"),
+ dockToggleLabel: document.getElementById("dockToggleLabel"),
  btnBoom: document.getElementById("btnBoom"),
  boomCharges: document.getElementById("boomCharges"),
  btnBuildGas: document.getElementById("btnBuildGas"),
@@ -171,6 +179,23 @@
  btnNewCode: document.getElementById("btnNewCode")
   };
 
+  function isCompactMobile() {
+    return window.innerHeight <= 540 || window.innerWidth <= 760;
+  }
+
+  function setDockCollapsed(collapsed) {
+    state.dockCollapsed = collapsed;
+    ui.bottomDock.classList.toggle("collapsed", collapsed);
+    ui.dockToggleArrow.textContent = collapsed ? "▲" : "▼";
+    ui.dockToggleLabel.textContent = collapsed ? "UNITS" : "HIDE";
+  }
+
+  function setAutoCam(enabled) {
+    state.autoCam = enabled;
+    ui.btnCamMode.classList.toggle("active", enabled);
+    ui.btnCamMode.textContent = enabled ? "AUTO CAM" : "FREE CAM";
+  }
+
   function showToast(msg) {
     ui.toast.textContent = msg;
     ui.toast.classList.remove("hidden");
@@ -181,6 +206,10 @@
     state.floatingTexts.push({ x, y, text, color, life: 1.25, maxLife: 1.25 });
   }
 
+  function getMinZoom() {
+    return Math.max(0.45, Math.min(window.innerWidth / WORLD_W, window.innerHeight / WORLD_H));
+  }
+
   function resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = window.innerWidth * dpr;
@@ -188,14 +217,31 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     state.camera.w = window.innerWidth;
     state.camera.h = window.innerHeight;
+
+    // Fit more battlefield comfortably on mobile landscape by default
+    if (isCompactMobile() && state.camera.zoom === 1.0) {
+      state.camera.zoom = Math.max(getMinZoom(), 0.68);
+    }
     clampCamera();
   }
 
   function clampCamera() {
-    const maxX = Math.max(0, WORLD_W - state.camera.w);
-    const maxY = Math.max(0, WORLD_H - state.camera.h);
+    const minZ = getMinZoom();
+    state.camera.zoom = Math.max(minZ, Math.min(1.45, state.camera.zoom));
+    const viewW = state.camera.w / state.camera.zoom;
+    const viewH = state.camera.h / state.camera.zoom;
+    const maxX = Math.max(0, WORLD_W - viewW);
+    const maxY = Math.max(0, WORLD_H - viewH);
     state.camera.x = Math.max(0, Math.min(maxX, state.camera.x));
     state.camera.y = Math.max(0, Math.min(maxY, state.camera.y));
+  }
+
+  function centerCameraOn(worldX, worldY) {
+    const viewW = state.camera.w / state.camera.zoom;
+    const viewH = state.camera.h / state.camera.zoom;
+    state.camera.x = worldX - viewW / 2;
+    state.camera.y = worldY - viewH / 2;
+    clampCamera();
   }
 
   function generateTerrainCraters() {
@@ -238,20 +284,20 @@
     state.lobby.slots = [
       {
         id: "p1",
-        name: "PLAYER 1 (YOU)",
+ name: "PLAYER 1 (YOU)",
  team: "player",
  race: state.playerRace,
  ready: state.lobby.playerReady,
  connected: true
       },
-      {
-        id: "p2",
-        name: state.lobby.p2Connected ? "PLAYER 2" : "WAITING FOR PLAYER 2...",
-        team: "enemy",
-        race: state.lobby.p2Race,
-        ready: state.lobby.p2Connected && state.lobby.p2Ready,
-        connected: state.lobby.p2Connected
-      }
+ {
+   id: "p2",
+ name: state.lobby.p2Connected ? "PLAYER 2" : "WAITING FOR PLAYER 2...",
+ team: "enemy",
+ race: state.lobby.p2Race,
+ ready: state.lobby.p2Connected && state.lobby.p2Ready,
+ connected: state.lobby.p2Connected
+ }
     ];
 
     ui.lobbyCode.textContent = state.lobby.code;
@@ -307,30 +353,30 @@
     const isPlayer = team === "player";
     return {
       team,
-      raceKey,
-      race,
-      baseX,
-      baseY,
-      siloX: isPlayer ? baseX + 350 : baseX - 350,
-      siloY: baseY,
-      siloHp: 850,
-      siloMaxHp: 850,
-      siloAlive: true,
-      hp: 2600,
-      maxHp: 2600,
-      crystals: 220,
-      baseIncome: 14,
-      gasCount: 0,
-      maxGas: 4,
-      gasCost: 120,
-      gasPauseTimer: 0,
-      tech: 1,
-      maxTech: 3,
-      techCost: 150,
-      boomCharges: 1,
-      boomUsed: false,
-      waveStack: [],
-      aiTimer: 1.2
+ raceKey,
+ race,
+ baseX,
+ baseY,
+ siloX: isPlayer ? baseX + 350 : baseX - 350,
+ siloY: baseY,
+ siloHp: 850,
+ siloMaxHp: 850,
+ siloAlive: true,
+ hp: 2600,
+ maxHp: 2600,
+ crystals: 220,
+ baseIncome: 14,
+ gasCount: 0,
+ maxGas: 4,
+ gasCost: 120,
+ gasPauseTimer: 0,
+ tech: 1,
+ maxTech: 3,
+ techCost: 150,
+ boomCharges: 1,
+ boomUsed: false,
+ waveStack: [],
+ aiTimer: 1.2
     };
   }
 
@@ -377,7 +423,7 @@
       const btn = document.createElement("button");
       btn.className = "build-card";
       btn.dataset.unitKey = def.key;
-      btn.title = `[${keyNum}] Add ${def.name} to Round Wave Stack (T${def.tier}) — ${def.armorClass.toUpperCase()} | ${def.supportHeal ? "Heals Allies" : "Bonus vs " + def.bonusVs.toUpperCase()}`;
+      btn.title = `[${keyNum}] Add ${def.name} to Round Wave Stack (T${def.tier})`;
       btn.innerHTML = `
       <span class="card-key">${keyNum}</span>
       <span class="card-tier">T${def.tier}</span>
@@ -419,9 +465,16 @@
 
     buildUnitDeckUI();
 
-    state.camera.x = Math.max(0, CENTER_X - state.camera.w / 2);
-    state.camera.y = Math.max(0, WORLD_H / 2 - state.camera.h / 2);
-    clampCamera();
+    if (isCompactMobile()) {
+      state.camera.zoom = Math.max(getMinZoom(), 0.68);
+      setDockCollapsed(true);
+    } else {
+      state.camera.zoom = 1.0;
+      setDockCollapsed(false);
+    }
+
+    setAutoCam(true);
+    centerCameraOn(CENTER_X, WORLD_H / 2);
 
     const pStarter = RACES[state.playerRace].units[0].key;
     const eStarter = RACES[state.enemyRace].units[0].key;
@@ -443,11 +496,11 @@
 
     const unit = {
       id: nextUnitId++,
-      team: faction.team,
-      raceKey: faction.raceKey,
-      type: def.key,
-      name: def.name,
-      hp: Math.round(def.hp * techMult),
+ team: faction.team,
+ raceKey: faction.raceKey,
+ type: def.key,
+ name: def.name,
+ hp: Math.round(def.hp * techMult),
  maxHp: Math.round(def.hp * techMult),
  speed: def.speed,
  range: def.range,
@@ -496,7 +549,7 @@
     state.waveNumber += 1;
     state.waveTimer = WAVE_INTERVAL;
     if (pCount > 0) {
-      showToast(`Round ${completedWave} Sent: ${pCount} stacked units pushing!`);
+      showToast(`Round ${completedWave}: ${pCount} units pushing!`);
     }
   }
 
@@ -517,7 +570,7 @@
     faction.crystals -= def.cost;
     faction.waveStack.push(unitKey);
     if (faction.team === "player") {
-      showToast(`+${def.name} added to Wave Stack (${faction.waveStack.length}/round)`);
+      showToast(`+${def.name} stacked (${faction.waveStack.length}/round)`);
     }
     return true;
   }
@@ -532,7 +585,7 @@
     const pos = getGasRefineryPosition(faction, faction.gasCount - 1);
     spawnBurst(pos.x, pos.y, "#38bdf8", 14);
     if (faction.team === "player") {
-      showToast(`Core Gas Refinery ${faction.gasCount}/${faction.maxGas} (+Income, Brief Pause)`);
+      showToast(`Gas Refinery ${faction.gasCount}/${faction.maxGas} (+Income)`);
       spawnFloatingText(pos.x, pos.y - 24, `+GAS (${faction.gasCount}/${faction.maxGas})`, "#38bdf8");
     }
     return true;
@@ -559,7 +612,7 @@
 
   function triggerBoom(faction) {
     if (!faction || state.gameOver || faction.boomCharges <= 0) {
-      if (faction && faction.team === "player") showToast("BOOM Already Used! (1 per match)");
+      if (faction && faction.team === "player") showToast("BOOM Already Used!");
       return false;
     }
 
@@ -596,7 +649,7 @@
     const midX = isPlayer ? CENTER_X * 0.5 : (CENTER_X + WORLD_W) * 0.5;
     spawnFloatingText(midX, WORLD_H * 0.45, `BOOM! (${cleared} CLEARED)`, "#7dd3fc");
     if (isPlayer) {
-      showToast(`BOOM USED! Cleared ${cleared} enemies on your half (0 left)`);
+      showToast(`BOOM! Cleared ${cleared} enemies on your half`);
     }
     return true;
   }
@@ -627,7 +680,7 @@
       spawnUnitFromKey(attacker, heavyUnit.key, attacker.baseX + (attacker.team === "player" ? 90 : -90), attacker.baseY + 40);
 
       spawnFloatingText(faction.siloX, faction.siloY - 35, "SILO DOWN +180 & REINFORCEMENTS", "#4ade80");
-      if (attacker.team === "player") showToast("Enemy Silo Destroyed! +180 Minerals & Reinforcements!");
+      if (attacker.team === "player") showToast("Enemy Silo Destroyed! +180 Minerals!");
     }
   }
 
@@ -712,6 +765,43 @@
     }
   }
 
+  function updateAutoCamera(dt) {
+    if (!state.autoCam || state.drag.active || state.pinch.active) return;
+
+    let leadPlayerX = state.player.baseX + 180;
+    let leadEnemyX = state.enemy.baseX - 180;
+    let hasPlayer = false;
+    let hasEnemy = false;
+
+    for (const u of state.units) {
+      if (u.hp <= 0) continue;
+      if (u.team === "player") {
+        if (!hasPlayer || u.x > leadPlayerX) leadPlayerX = u.x;
+        hasPlayer = true;
+      } else {
+        if (!hasEnemy || u.x < leadEnemyX) leadEnemyX = u.x;
+        hasEnemy = true;
+      }
+    }
+
+    const focusX = hasPlayer && hasEnemy
+    ? (leadPlayerX + leadEnemyX) * 0.5
+    : hasPlayer
+    ? leadPlayerX
+    : hasEnemy
+    ? leadEnemyX
+    : CENTER_X;
+
+    const viewW = state.camera.w / state.camera.zoom;
+    const viewH = state.camera.h / state.camera.zoom;
+    const targetX = focusX - viewW / 2;
+    const targetY = WORLD_H / 2 - viewH / 2;
+
+    state.camera.x += (targetX - state.camera.x) * Math.min(1, dt * 3.5);
+    state.camera.y += (targetY - state.camera.y) * Math.min(1, dt * 3.5);
+    clampCamera();
+  }
+
   function update(dt) {
     if (!state.running || state.paused) return;
     state.time += dt;
@@ -722,11 +812,13 @@
       if (state.toastTimer <= 0) ui.toast.classList.add("hidden");
     }
 
-    const panSpeed = 560 * dt;
-    if (state.keys["KeyW"] || state.keys["ArrowUp"]) state.camera.y -= panSpeed;
-    if (state.keys["KeyS"] || state.keys["ArrowDown"]) state.camera.y += panSpeed;
-    if (state.keys["KeyA"] || state.keys["ArrowLeft"]) state.camera.x -= panSpeed;
-    if (state.keys["KeyD"] || state.keys["ArrowRight"]) state.camera.x += panSpeed;
+    const panSpeed = (560 / state.camera.zoom) * dt;
+    let manualKeyPan = false;
+    if (state.keys["KeyW"] || state.keys["ArrowUp"]) { state.camera.y -= panSpeed; manualKeyPan = true; }
+    if (state.keys["KeyS"] || state.keys["ArrowDown"]) { state.camera.y += panSpeed; manualKeyPan = true; }
+    if (state.keys["KeyA"] || state.keys["ArrowLeft"]) { state.camera.x -= panSpeed; manualKeyPan = true; }
+    if (state.keys["KeyD"] || state.keys["ArrowRight"]) { state.camera.x += panSpeed; manualKeyPan = true; }
+    if (manualKeyPan && state.autoCam) setAutoCam(false);
     clampCamera();
 
     for (const f of [state.player, state.enemy]) {
@@ -903,6 +995,7 @@
       if (ft.life <= 0) state.floatingTexts.splice(i, 1);
     }
 
+    updateAutoCamera(dt);
     updateHud();
   }
 
@@ -969,12 +1062,15 @@
   }
 
   function render() {
-    const { w, h, x: camX, y: camY } = state.camera;
+    const { w, h, x: camX, y: camY, zoom } = state.camera;
+    const viewW = w / zoom;
+    const viewH = h / zoom;
 
     ctx.fillStyle = "#060b16";
     ctx.fillRect(0, 0, w, h);
 
     ctx.save();
+    ctx.scale(zoom, zoom);
     const shakeX = state.shake > 0 ? (Math.random() - 0.5) * state.shake : 0;
     const shakeY = state.shake > 0 ? (Math.random() - 0.5) * state.shake : 0;
     ctx.translate(-camX + shakeX, -camY + shakeY);
@@ -984,16 +1080,16 @@
     ctx.lineWidth = 1;
     const startX = Math.floor(camX / gridSize) * gridSize;
     const startY = Math.floor(camY / gridSize) * gridSize;
-    for (let gx = startX; gx < camX + w + gridSize; gx += gridSize) {
+    for (let gx = startX; gx < camX + viewW + gridSize; gx += gridSize) {
       ctx.beginPath();
       ctx.moveTo(gx, camY);
-      ctx.lineTo(gx, camY + h);
+      ctx.lineTo(gx, camY + viewH);
       ctx.stroke();
     }
-    for (let gy = startY; gy < camY + h + gridSize; gy += gridSize) {
+    for (let gy = startY; gy < camY + viewH + gridSize; gy += gridSize) {
       ctx.beginPath();
       ctx.moveTo(camX, gy);
-      ctx.lineTo(camX + w, gy);
+      ctx.lineTo(camX + viewW, gy);
       ctx.stroke();
     }
 
@@ -1116,13 +1212,15 @@
       miniCtx.fillRect(u.x * sx - 1.2, u.y * sy - 1.2, 2.4, 2.4);
     }
 
+    const viewW = state.camera.w / state.camera.zoom;
+    const viewH = state.camera.h / state.camera.zoom;
     miniCtx.strokeStyle = "rgba(255, 255, 255, 0.75)";
     miniCtx.lineWidth = 1.2;
     miniCtx.strokeRect(
       state.camera.x * sx,
       state.camera.y * sy,
-      Math.min(mw, state.camera.w * sx),
-                       Math.min(mh, state.camera.h * sy)
+      Math.min(mw, viewW * sx),
+                       Math.min(mh, viewH * sy)
     );
   }
 
@@ -1265,7 +1363,7 @@
     ui.waveStackTotal.textContent = `${total} / ROUND`;
 
     if (total === 0) {
-      ui.waveStackBreakdown.textContent = "Empty — tap units to stack";
+      ui.waveStackBreakdown.textContent = "Empty — tap UNITS to stack";
       return;
     }
 
@@ -1290,7 +1388,7 @@
 
     ui.crystalCount.textContent = Math.floor(p.crystals);
     if (p.gasPauseTimer > 0) {
-      ui.incomeRate.textContent = `PAUSED ${p.gasPauseTimer.toFixed(1)}s`;
+      ui.incomeRate.textContent = `PAUSE ${p.gasPauseTimer.toFixed(1)}s`;
       ui.incomeRate.classList.add("paused-rate");
     } else {
       ui.incomeRate.textContent = `+${rate}/s`;
@@ -1315,7 +1413,7 @@
     ui.btnBuildGas.disabled = p.gasCount >= p.maxGas || p.crystals < p.gasCost;
     ui.btnBuildGas.classList.toggle("affordable", !ui.btnBuildGas.disabled);
 
-    ui.techLabel.textContent = p.tech >= p.maxTech ? "MAX TECH" : `TECH ${p.tech === 1 ? "I" : "II"}`;
+    ui.techLabel.textContent = p.tech >= p.maxTech ? "MAX" : `TECH ${p.tech === 1 ? "I" : "II"}`;
     ui.costTech.textContent = p.tech >= p.maxTech ? "MAX" : p.techCost;
     ui.btnUpgradeTech.disabled = p.tech >= p.maxTech || p.crystals < p.techCost;
     ui.btnUpgradeTech.classList.toggle("affordable", !ui.btnUpgradeTech.disabled);
@@ -1332,55 +1430,106 @@
     });
 
     if (p.boomCharges > 0) {
-      ui.boomCharges.textContent = "1 LEFT";
+      ui.boomCharges.textContent = "1";
       ui.btnBoom.disabled = false;
     } else {
-      ui.boomCharges.textContent = "USED";
+      ui.boomCharges.textContent = "0";
       ui.btnBoom.disabled = true;
     }
   }
 
   minimapCanvas.addEventListener("pointerdown", (e) => {
     e.stopPropagation();
+    setAutoCam(false);
     const rect = minimapCanvas.getBoundingClientRect();
     const rx = (e.clientX - rect.left) / rect.width;
     const ry = (e.clientY - rect.top) / rect.height;
-    state.camera.x = rx * WORLD_W - state.camera.w / 2;
-    state.camera.y = ry * WORLD_H - state.camera.h / 2;
-    clampCamera();
+    centerCameraOn(rx * WORLD_W, ry * WORLD_H);
   });
 
+  // Multi-touch Drag + Pinch-to-Zoom on Battlefield Canvas
   canvas.addEventListener("pointerdown", (e) => {
-    state.drag.active = true;
-    state.drag.moved = false;
-    state.drag.startX = e.clientX;
-    state.drag.startY = e.clientY;
-    state.drag.camStartX = state.camera.x;
-    state.drag.camStartY = state.camera.y;
-  });
-
-  window.addEventListener("pointermove", (e) => {
-    if (!state.drag.active) return;
-    const dx = e.clientX - state.drag.startX;
-    const dy = e.clientY - state.drag.startY;
-    if (Math.hypot(dx, dy) > 10) {
-      state.drag.moved = true;
-      state.camera.x = state.drag.camStartX - dx;
-      state.camera.y = state.drag.camStartY - dy;
-      clampCamera();
+    state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (state.pointers.size === 2) {
+      const [p1, p2] = Array.from(state.pointers.values());
+      state.pinch.active = true;
+      state.pinch.startDist = Math.max(1, Math.hypot(p2.x - p1.x, p2.y - p1.y));
+      state.pinch.startZoom = state.camera.zoom;
+      state.drag.active = false;
+    } else if (state.pointers.size === 1) {
+      state.drag.active = true;
+      state.drag.moved = false;
+      state.drag.startX = e.clientX;
+      state.drag.startY = e.clientY;
+      state.drag.camStartX = state.camera.x;
+      state.drag.camStartY = state.camera.y;
     }
   });
 
-  window.addEventListener("pointerup", () => {
-    state.drag.active = false;
+  window.addEventListener("pointermove", (e) => {
+    if (!state.pointers.has(e.pointerId)) return;
+    state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (state.pinch.active && state.pointers.size === 2) {
+      const [p1, p2] = Array.from(state.pointers.values());
+      const dist = Math.max(1, Math.hypot(p2.x - p1.x, p2.y - p1.y));
+      const midScreenX = (p1.x + p2.x) * 0.5;
+      const midScreenY = (p1.y + p2.y) * 0.5;
+
+      const worldBeforeX = state.camera.x + midScreenX / state.camera.zoom;
+      const worldBeforeY = state.camera.y + midScreenY / state.camera.zoom;
+
+      state.camera.zoom = state.pinch.startZoom * (dist / state.pinch.startDist);
+      clampCamera();
+
+      state.camera.x = worldBeforeX - midScreenX / state.camera.zoom;
+      state.camera.y = worldBeforeY - midScreenY / state.camera.zoom;
+      clampCamera();
+      return;
+    }
+
+    if (state.drag.active && state.pointers.size === 1) {
+      const dx = e.clientX - state.drag.startX;
+      const dy = e.clientY - state.drag.startY;
+      if (Math.hypot(dx, dy) > 8) {
+        if (state.autoCam) setAutoCam(false);
+        state.drag.moved = true;
+        state.camera.x = state.drag.camStartX - dx / state.camera.zoom;
+        state.camera.y = state.drag.camStartY - dy / state.camera.zoom;
+        clampCamera();
+      }
+    }
   });
+
+  function releasePointer(e) {
+    state.pointers.delete(e.pointerId);
+    if (state.pointers.size < 2) state.pinch.active = false;
+    if (state.pointers.size === 0) state.drag.active = false;
+  }
+
+  window.addEventListener("pointerup", releasePointer);
+  window.addEventListener("pointercancel", releasePointer);
 
   canvas.addEventListener("wheel", (e) => {
     if (!state.running || state.paused) return;
     e.preventDefault();
-    state.camera.x += e.deltaX + e.deltaY * 0.65;
-    clampCamera();
+    if (e.ctrlKey || Math.abs(e.deltaY) > 0) {
+      const worldBeforeX = state.camera.x + e.clientX / state.camera.zoom;
+      const worldBeforeY = state.camera.y + e.clientY / state.camera.zoom;
+      const factor = e.deltaY < 0 ? 1.1 : 0.9;
+      state.camera.zoom *= factor;
+      clampCamera();
+      state.camera.x = worldBeforeX - e.clientX / state.camera.zoom;
+      state.camera.y = worldBeforeY - e.clientY / state.camera.zoom;
+      clampCamera();
+    }
   }, { passive: false });
+
+  ui.btnToggleDock.addEventListener("click", () => setDockCollapsed(!state.dockCollapsed));
+  ui.btnCamMode.addEventListener("click", () => setAutoCam(!state.autoCam));
+  ui.waveStackPanel.addEventListener("click", () => {
+    ui.waveStackPanel.classList.toggle("expanded");
+  });
 
   ui.btnBuildGas.addEventListener("click", () => buildGasRefinery(state.player));
   ui.btnUpgradeTech.addEventListener("click", () => upgradeTech(state.player));
@@ -1468,6 +1617,10 @@
     }
     if (!state.running || state.paused) return;
 
+    if (e.code === "Tab") {
+      e.preventDefault();
+      setDockCollapsed(!state.dockCollapsed);
+    }
     if (e.code === "KeyQ") buildGasRefinery(state.player);
     if (e.code === "KeyT") upgradeTech(state.player);
     if (e.code === "KeyB" || e.code === "Space") {
