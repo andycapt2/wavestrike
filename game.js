@@ -1,9 +1,8 @@
 /**
- * WAVESTRIKE // Mobile-First Tactical HUD, Pinch-to-Zoom, Auto-Frontline Camera
- * - Collapsible command deck + single-row mobile thumb strip so battlefield stays visible
- * - Two-finger pinch-to-zoom & smooth drag panning
- * - Auto-Frontline Camera mode tracks active combat automatically (toggles to Free Cam on drag)
- * - Persistent wave stack, Core-connected Gas Refineries, 1x BOOM per match
+ * WAVESTRIKE // Tactile Button Animations & Portrait Landscape-Framing Camera
+ * - Spring + sheen press animation on buttons & unit cards (pointer + keyboard)
+ * - Portrait mode frames the wide battlefield horizontally like landscape
+ * - Pinch-to-zoom, drag-to-pan, and Auto-Frontline camera
  */
 
 (() => {
@@ -104,6 +103,7 @@
     enemyRace: "bugs",
     dockCollapsed: false,
     autoCam: true,
+    isPortrait: false,
     lobby: {
       code: generateRoomCode(),
  playerReady: false,
@@ -179,8 +179,42 @@
  btnNewCode: document.getElementById("btnNewCode")
   };
 
+  function pulseButton(el) {
+    if (!el || el.disabled) return;
+    el.classList.remove("is-pressed");
+    void el.offsetWidth;
+    el.classList.add("is-pressed");
+    clearTimeout(el._pressTimer);
+    el._pressTimer = setTimeout(() => {
+      el.classList.remove("is-pressed");
+    }, 240);
+  }
+
+  function bindPressAnimations(root = document) {
+    root.querySelectorAll("button").forEach((btn) => {
+      if (btn.dataset.pressBound) return;
+      btn.dataset.pressBound = "1";
+      btn.classList.add("pressable");
+      btn.addEventListener("pointerdown", () => {
+        if (!btn.disabled) pulseButton(btn);
+      });
+    });
+  }
+
   function isCompactMobile() {
-    return window.innerHeight <= 540 || window.innerWidth <= 760;
+    return window.innerHeight <= 540 || window.innerWidth <= 760 || window.innerHeight > window.innerWidth;
+  }
+
+  function getDefaultZoomForViewport() {
+    const portrait = window.innerHeight > window.innerWidth;
+    if (portrait) {
+      // Frame a wide horizontal slice of the battlefield so it reads like a landscape lane
+      return Math.max(getMinZoom(), Math.min(0.62, window.innerWidth / 1180));
+    }
+    if (window.innerHeight <= 540 || window.innerWidth <= 760) {
+      return Math.max(getMinZoom(), 0.68);
+    }
+    return 1.0;
   }
 
   function setDockCollapsed(collapsed) {
@@ -207,10 +241,13 @@
   }
 
   function getMinZoom() {
-    return Math.max(0.45, Math.min(window.innerWidth / WORLD_W, window.innerHeight / WORLD_H));
+    return Math.max(0.35, Math.min(window.innerWidth / WORLD_W, window.innerHeight / WORLD_H));
   }
 
   function resize() {
+    const prevPortrait = state.isPortrait;
+    state.isPortrait = window.innerHeight > window.innerWidth;
+
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = window.innerWidth * dpr;
     canvas.height = window.innerHeight * dpr;
@@ -218,9 +255,11 @@
     state.camera.w = window.innerWidth;
     state.camera.h = window.innerHeight;
 
-    // Fit more battlefield comfortably on mobile landscape by default
-    if (isCompactMobile() && state.camera.zoom === 1.0) {
-      state.camera.zoom = Math.max(getMinZoom(), 0.68);
+    if (prevPortrait !== state.isPortrait || state.camera.zoom === 1.0) {
+      state.camera.zoom = getDefaultZoomForViewport();
+      if (state.isPortrait) {
+        centerCameraOn(CENTER_X, WORLD_H / 2);
+      }
     }
     clampCamera();
   }
@@ -431,9 +470,13 @@
       <span class="card-name">${def.name}</span>
       <span class="card-cost"><span class="dot crystal-dot"></span><span>${def.cost}</span></span>
       `;
-      btn.addEventListener("click", () => addUnitToWaveStack(state.player, def.key));
+      btn.addEventListener("click", () => {
+        pulseButton(btn);
+        addUnitToWaveStack(state.player, def.key);
+      });
       ui.unitRosterRow.appendChild(btn);
     });
+    bindPressAnimations(ui.unitRosterRow);
   }
 
   function initGame() {
@@ -465,14 +508,8 @@
 
     buildUnitDeckUI();
 
-    if (isCompactMobile()) {
-      state.camera.zoom = Math.max(getMinZoom(), 0.68);
-      setDockCollapsed(true);
-    } else {
-      state.camera.zoom = 1.0;
-      setDockCollapsed(false);
-    }
-
+    state.camera.zoom = getDefaultZoomForViewport();
+    setDockCollapsed(isCompactMobile());
     setAutoCam(true);
     centerCameraOn(CENTER_X, WORLD_H / 2);
 
@@ -795,7 +832,9 @@
     const viewW = state.camera.w / state.camera.zoom;
     const viewH = state.camera.h / state.camera.zoom;
     const targetX = focusX - viewW / 2;
-    const targetY = WORLD_H / 2 - viewH / 2;
+    // In portrait mode, anchor vertical centering to the main battlefield lane
+    const focusY = state.isPortrait ? WORLD_H * 0.48 : WORLD_H * 0.5;
+    const targetY = focusY - viewH / 2;
 
     state.camera.x += (targetX - state.camera.x) * Math.min(1, dt * 3.5);
     state.camera.y += (targetY - state.camera.y) * Math.min(1, dt * 3.5);
@@ -1447,7 +1486,6 @@
     centerCameraOn(rx * WORLD_W, ry * WORLD_H);
   });
 
-  // Multi-touch Drag + Pinch-to-Zoom on Battlefield Canvas
   canvas.addEventListener("pointerdown", (e) => {
     state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (state.pointers.size === 2) {
@@ -1525,15 +1563,30 @@
     }
   }, { passive: false });
 
-  ui.btnToggleDock.addEventListener("click", () => setDockCollapsed(!state.dockCollapsed));
-  ui.btnCamMode.addEventListener("click", () => setAutoCam(!state.autoCam));
+  ui.btnToggleDock.addEventListener("click", () => {
+    pulseButton(ui.btnToggleDock);
+    setDockCollapsed(!state.dockCollapsed);
+  });
+  ui.btnCamMode.addEventListener("click", () => {
+    pulseButton(ui.btnCamMode);
+    setAutoCam(!state.autoCam);
+  });
   ui.waveStackPanel.addEventListener("click", () => {
     ui.waveStackPanel.classList.toggle("expanded");
   });
 
-  ui.btnBuildGas.addEventListener("click", () => buildGasRefinery(state.player));
-  ui.btnUpgradeTech.addEventListener("click", () => upgradeTech(state.player));
-  ui.btnBoom.addEventListener("click", () => triggerBoom(state.player));
+  ui.btnBuildGas.addEventListener("click", () => {
+    pulseButton(ui.btnBuildGas);
+    buildGasRefinery(state.player);
+  });
+  ui.btnUpgradeTech.addEventListener("click", () => {
+    pulseButton(ui.btnUpgradeTech);
+    upgradeTech(state.player);
+  });
+  ui.btnBoom.addEventListener("click", () => {
+    pulseButton(ui.btnBoom);
+    triggerBoom(state.player);
+  });
 
   ui.tabSolo.addEventListener("click", () => setMode("solo"));
   ui.tabLobby.addEventListener("click", () => setMode("lobby"));
@@ -1612,6 +1665,7 @@
   window.addEventListener("keydown", (e) => {
     state.keys[e.code] = true;
     if (e.code === "Escape" && state.running) {
+      pulseButton(ui.btnPause);
       ui.btnPause.click();
       return;
     }
@@ -1619,12 +1673,20 @@
 
     if (e.code === "Tab") {
       e.preventDefault();
+      pulseButton(ui.btnToggleDock);
       setDockCollapsed(!state.dockCollapsed);
     }
-    if (e.code === "KeyQ") buildGasRefinery(state.player);
-    if (e.code === "KeyT") upgradeTech(state.player);
+    if (e.code === "KeyQ") {
+      pulseButton(ui.btnBuildGas);
+      buildGasRefinery(state.player);
+    }
+    if (e.code === "KeyT") {
+      pulseButton(ui.btnUpgradeTech);
+      upgradeTech(state.player);
+    }
     if (e.code === "KeyB" || e.code === "Space") {
       e.preventDefault();
+      pulseButton(ui.btnBoom);
       triggerBoom(state.player);
     }
 
@@ -1634,7 +1696,11 @@
     };
     if (e.code in digitMap) {
       const def = RACES[state.playerRace].units[digitMap[e.code]];
-      if (def) addUnitToWaveStack(state.player, def.key);
+      if (def) {
+        const card = ui.unitRosterRow.querySelector(`[data-unit-key="${def.key}"]`);
+        if (card) pulseButton(card);
+        addUnitToWaveStack(state.player, def.key);
+      }
     }
   });
 
@@ -1651,6 +1717,7 @@
     requestAnimationFrame(loop);
   }
 
+  bindPressAnimations(document);
   window.addEventListener("resize", resize);
   resize();
   generateTerrainCraters();
