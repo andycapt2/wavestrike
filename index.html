@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <title>WaveStrike</title>
-  <link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,600;1,800;1,900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -27,8 +27,8 @@
 
         <div class="stat-pill mineral-pill" title="Minerals & Income Rate">
           <span class="dot crystal-dot"></span>
-          <span id="crystalCount">220</span>
-          <span id="incomeRate" class="sub-stat">+14/s</span>
+          <span id="crystalCount">240</span>
+          <span id="incomeRate" class="sub-stat">+12/s</span>
         </div>
       </div>
 
@@ -36,27 +36,27 @@
       <div id="centerWaveTimer" class="center-wave-box" title="Periodic Wave Spawn Timer">
         <div class="wave-top-row">
           <span id="waveLabel" class="wave-badge">W1</span>
-          <span id="waveTimer" class="wave-clock">15.0s</span>
+          <span id="waveTimer" class="wave-clock">18.0s</span>
         </div>
         <div class="wave-progress-track">
           <div id="waveProgressFill" class="wave-progress-fill"></div>
         </div>
       </div>
 
-      <!-- Right: Camera Mode, Minimap Toggle & Pause -->
+      <!-- Right: Camera Mode & Pause -->
       <div class="top-right-group">
         <button id="btnCamMode" class="hud-chip-btn active" title="Toggle Auto-Frontline Camera vs Free Pan">AUTO CAM</button>
         <button id="btnPause" class="icon-btn" title="Pause / Menu (ESC)">II</button>
       </div>
     </div>
 
-    <!-- Compact Top-Left Wave Stack Chip (Tappable to inspect composition) -->
+    <!-- Compact Top-Left Wave Stack Chip -->
     <button id="waveStackPanel" type="button" class="wave-stack-chip" title="Tap to view or collapse Wave Stack">
       <div class="wave-stack-header">
         <span class="wave-stack-title">WAVE STACK</span>
         <span id="waveStackTotal" class="wave-stack-total">2 / ROUND</span>
       </div>
-      <div id="waveStackBreakdown" class="wave-stack-breakdown">🔫 RANGER ×2</div>
+      <div id="waveStackBreakdown" class="wave-stack-breakdown">RANGER ×2</div>
     </button>
 
     <!-- Compact Top-Right Minimap -->
@@ -67,7 +67,6 @@
 
     <!-- Collapsible Bottom Command Dock -->
     <div id="bottomDock" class="bottom-dock">
-      <!-- Always-Accessible Action Bar: Toggle Drawer + Quick Build + BOOM -->
       <div class="dock-action-bar">
         <button id="btnToggleDock" type="button" class="dock-toggle-btn" title="Expand or Collapse Build Deck [Tab]">
           <span id="dockToggleArrow">▼</span>
@@ -77,118 +76,177 @@
         <div class="quick-macro-group">
           <button class="quick-macro-btn" id="btnBuildGas" title="Build Core Gas Refinery [Q]">
             <span>⛽</span>
-            <span id="gasLabel">GAS 0/4</span>
-            <span class="mini-cost"><span class="dot crystal-dot"></span><span id="costGas">120</span></span>
+            <span id="gasLabel">GAS 0/5</span>
+            <span class="mini-cost"><span class="dot crystal-dot"></span><span id="costGas">130</span></span>
           </button>
 
           <button class="quick-macro-btn upgrade-accent" id="btnUpgradeTech" title="Upgrade Tech Tier [T]">
             <span>🧬</span>
             <span id="techLabel">TECH I</span>
-            <span class="mini-cost"><span class="dot crystal-dot"></span><span id="costTech">150</span></span>
+            <span class="mini-cost"><span class="dot crystal-dot"></span><span id="costTech">175</span></span>
           </button>
         </div>
 
-        <button id="btnBoom" class="boom-btn" title="Single-Use BOOM: Clears enemies on your half (1 per match) [B / Space]">
+        <button id="btnBoom" class="boom-btn" title="BOOM: Clears enemies on your half (Underdog BOOM triggers on Silo loss, Core deficit, or heavy disadvantage) [B / Space]">
           💥 BOOM <span id="boomCharges">1</span>
         </button>
       </div>
 
-      <!-- Collapsible Unit Cards Strip / Grid -->
       <div id="dockDrawer" class="dock-drawer">
         <div id="unitRosterRow" class="unit-grid"></div>
       </div>
     </div>
 
-    <!-- Launch / Lobby / Pause / Game Over Overlay -->
-    <div id="overlay" class="overlay">
+    <!-- StarCraft II-Inspired Command Bridge Overlay -->
+    <div id="overlay" class="overlay sc2-bridge">
+      <div class="sc2-scanlines"></div>
+      <div class="sc2-corner tl"></div>
+      <div class="sc2-corner tr"></div>
+      <div class="sc2-corner bl"></div>
+      <div class="sc2-corner br"></div>
+
       <div class="modal">
         <div class="boot-bar">
-          <span class="boot-pill">WAVESTRIKE // TACTICAL HUD</span>
-          <span id="bootStatus" class="boot-status">1 BOOM PER MATCH</span>
+          <span class="boot-pill">SECTOR 07 // TACTICAL UPLINK</span>
+          <span id="bootStatus" class="boot-status">LOCAL RECORD SYNCED</span>
         </div>
 
-        <h1 id="modalTitle">WAVESTRIKE</h1>
-        <p id="modalDesc">
-          Units you buy stack into your persistent wave and push automatically each round. Collapse the deck anytime to watch the battle clearly, pinch to zoom, and save your <b>1x BOOM</b> to clear your half of the map.
-        </p>
+        <!-- Left Column: Command Flow -->
+        <div class="command-col">
+          <div class="title-block">
+            <div class="title-kicker">ORBITAL COMMAND INTERFACE</div>
+            <h1 id="modalTitle">WAVESTRIKE</h1>
+            <p id="modalDesc">
+              Stack units into your battalion wave every 18s, expand gas refineries and tech tiers, and deploy <b>BOOM</b> to clear your sector—falling behind grants Underdog BOOM reserves.
+            </p>
+          </div>
 
-        <div class="mode-tabs">
-          <button id="tabSolo" class="mode-tab active" data-mode="solo">🤖 SOLO SKIRMISH</button>
-          <button id="tabLobby" class="mode-tab" data-mode="lobby">⚔️ 1V1 MULTIPLAYER</button>
-        </div>
-
-        <div class="section-label">SELECT RACE (10 UNIQUE UNITS EACH)</div>
-        <div class="faction-selector">
-          <button class="faction-btn active" data-race="humans">
-            <div class="f-title">🛡️ HUMANS</div>
-            <div class="f-sub">Vanguard Armor &amp; Rifles</div>
-          </button>
-          <button class="faction-btn" data-race="bugs">
-            <div class="f-title">🪲 BUGS</div>
-            <div class="f-sub">Swarm Claws &amp; Bio-Acid</div>
-          </button>
-          <button class="faction-btn" data-race="aliens">
-            <div class="f-title">👽 ALIENS</div>
-            <div class="f-sub">Plasma Shields &amp; Warp</div>
-          </button>
-        </div>
-
-        <div id="lobbyPanel" class="lobby-panel hidden">
-          <div class="lobby-header">
-            <div>
-              <span class="lobby-code-label">1V1 SECTOR CODE (2 PLAYERS MAX — NO BOTS)</span>
-              <strong id="lobbyCode" class="lobby-code">WS-7492</strong>
+          <!-- Saved Local Career Strip -->
+          <div class="career-strip" title="Saved locally in your browser">
+            <div class="career-metric">
+              <span class="career-label">RECORD</span>
+              <span id="careerRecord" class="career-val">0W - 0L</span>
             </div>
-            <div class="lobby-actions">
-              <button id="btnSimJoin" type="button" class="mini-btn">SIMULATE P2</button>
-              <button id="btnNewCode" type="button" class="mini-btn">NEW ROOM</button>
+            <div class="career-metric">
+              <span class="career-label">WIN RATE</span>
+              <span id="careerWinRate" class="career-val">0%</span>
+            </div>
+            <div class="career-metric">
+              <span class="career-label">KILLS</span>
+              <span id="careerKills" class="career-val">0</span>
+            </div>
+            <div class="career-metric">
+              <span class="career-label">BOOMS</span>
+              <span id="careerBooms" class="career-val">0</span>
             </div>
           </div>
 
-          <div id="lobbySlots" class="lobby-slots"></div>
-
-          <button id="btnReadyToggle" type="button" class="ready-btn">
-            READY UP
-          </button>
-        </div>
-
-        <div id="soloDiffRow" class="difficulty-row">
-          <button class="diff-btn" data-diff="easy">EASY</button>
-          <button class="diff-btn active" data-diff="normal">NORMAL</button>
-          <button class="diff-btn" data-diff="hard">HARD</button>
-        </div>
-
-        <details class="howto"><summary>How to play</summary>
-        <div class="triangle-box">
-          <span>💥 BOOM: 1 Charge Only</span>
-          <span>🔁 Waves Stack Every Round</span>
-          <span>⛽ Core Refineries = +Income</span>
-          <span>🤏 Pinch Zoom &amp; Auto-Cam</span>
-        </div>
-
-        <div class="controls-grid">
-          <div class="ctrl-col">
-            <h3>📱 Mobile Touch</h3>
-            <ul>
-              <li><b>HIDE/SHOW DECK:</b> Toggle full battlefield view</li>
-              <li><b>Tap Unit Cards:</b> Stack units into next wave</li>
-              <li><b>Drag / Pinch:</b> Pan &amp; zoom camera</li>
-            </ul>
+          <!-- Post-Match Report (Visible when game ends) -->
+          <div id="postMatchPanel" class="post-match-panel hidden">
+            <div class="post-match-header">
+              <span id="outcomeBadge" class="outcome-badge">VICTORY</span>
+              <span id="matchDuration" class="match-meta">00:00</span>
+            </div>
+            <div id="matchStatsGrid" class="match-stats-grid"></div>
+            <div class="career-footer-row">
+              <span id="careerTotalsLine" class="career-totals-line"></span>
+              <button id="btnResetStats" type="button" class="reset-stats-btn">RESET LOCAL STATS</button>
+            </div>
           </div>
-          <div class="ctrl-col">
-            <h3>💻 Desktop / PC</h3>
-            <ul>
-              <li><b>1–0 Keys:</b> Stack Units 1–10</li>
-              <li><b>Q / T:</b> Core Gas Refinery / Tech</li>
-              <li><b>B or Space:</b> Trigger 1x BOOM</li>
-              <li><b>Tab / WASD / Wheel:</b> Toggle Deck / Pan &amp; Zoom</li>
-            </ul>
+
+          <div class="mode-tabs">
+            <button id="tabSolo" class="mode-tab active" data-mode="solo">
+              <span class="tab-code">01 // AI COMMAND</span>
+              <span class="tab-main">SOLO SKIRMISH</span>
+            </button>
+            <button id="tabLobby" class="mode-tab" data-mode="lobby">
+              <span class="tab-code">02 // LINKED SECTOR</span>
+              <span class="tab-main">1V1 MULTIPLAYER</span>
+            </button>
           </div>
+
+          <div id="soloDiffRow" class="difficulty-row">
+            <button class="diff-btn" data-diff="easy">RECRUIT</button>
+            <button class="diff-btn active" data-diff="normal">VETERAN</button>
+            <button class="diff-btn" data-diff="hard">COMMANDER</button>
+          </div>
+
+          <div id="lobbyPanel" class="lobby-panel hidden">
+            <div class="lobby-header">
+              <div>
+                <span class="lobby-code-label">1V1 SECTOR FREQUENCY (2 PLAYERS MAX)</span>
+                <strong id="lobbyCode" class="lobby-code">WS-7492</strong>
+              </div>
+              <div class="lobby-actions">
+                <button id="btnSimJoin" type="button" class="mini-btn">SIMULATE P2</button>
+                <button id="btnNewCode" type="button" class="mini-btn">NEW ROOM</button>
+              </div>
+            </div>
+
+            <div id="lobbySlots" class="lobby-slots"></div>
+
+            <button id="btnReadyToggle" type="button" class="ready-btn">
+              READY UP
+            </button>
+          </div>
+
+          <button id="btnStart" class="primary-btn">LAUNCH BATTLE</button>
         </div>
 
-        </details>
+        <!-- Right Column: Faction Selection & Tactical Briefing -->
+        <div class="tactical-col">
+          <div class="section-label">SELECT FACTION // 10 DISTINCT UNITS</div>
+          <div class="faction-selector">
+            <button class="faction-btn active" data-race="humans">
+              <div class="f-badge">TERRAN VANGUARD</div>
+              <div class="f-emblem">🛡️</div>
+              <div class="f-title">HUMANS</div>
+              <div class="f-sub">Steel Armor, Siege Tanks &amp; Gunships</div>
+            </button>
+            <button class="faction-btn" data-race="bugs">
+              <div class="f-badge">XENO SWARM</div>
+              <div class="f-emblem">🪲</div>
+              <div class="f-title">BUGS</div>
+              <div class="f-sub">Chitin Swarms, Acid Mortars &amp; Leviathans</div>
+            </button>
+            <button class="faction-btn" data-race="aliens">
+              <div class="f-badge">VOID CONCLAVE</div>
+              <div class="f-emblem">👽</div>
+              <div class="f-title">ALIENS</div>
+              <div class="f-sub">Psi-Blades, Aegis Walkers &amp; Sovereigns</div>
+            </button>
+          </div>
 
-        <button id="btnStart" class="primary-btn">LAUNCH BATTLE</button>
+          <details class="howto">
+            <summary>Tactical Briefing &amp; Controls</summary>
+            <div class="triangle-box">
+              <span>💥 BOOM: 1 Start + Underdog Reserves</span>
+              <span>🔁 Waves Stack Every 18s</span>
+              <span>⛽ Refineries = +Income</span>
+              <span>🤏 Pinch Zoom &amp; Auto-Cam</span>
+            </div>
+
+            <div class="controls-grid">
+              <div class="ctrl-col">
+                <h3>📱 Mobile Touch</h3>
+                <ul>
+                  <li><b>HIDE/SHOW DECK:</b> Toggle full battlefield view</li>
+                  <li><b>Tap Unit Cards:</b> Stack units into next wave</li>
+                  <li><b>Drag / Pinch:</b> Pan &amp; zoom camera</li>
+                </ul>
+              </div>
+              <div class="ctrl-col">
+                <h3>💻 Desktop / PC</h3>
+                <ul>
+                  <li><b>1–0 Keys:</b> Stack Units 1–10</li>
+                  <li><b>Q / T:</b> Core Gas Refinery / Tech</li>
+                  <li><b>B or Space:</b> Trigger BOOM</li>
+                  <li><b>Tab / WASD / Wheel:</b> Toggle Deck / Pan &amp; Zoom</li>
+                </ul>
+              </div>
+            </div>
+          </details>
+        </div>
       </div>
     </div>
   </div>
